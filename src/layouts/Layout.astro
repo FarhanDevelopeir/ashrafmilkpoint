@@ -1,0 +1,110 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/caveat';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import WaIcon from '../components/WaIcon.astro';
+import { shop, whatsapp, generalMessage, mapLink } from '../data/shop';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const nav = [['Home', '/'], ['Shop', '/shop'], ['Our Story', '/our-story'], ['Contact', '/contact']];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const wa = whatsapp(generalMessage);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#10281b" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (!sessionStorage.getItem('visited')) {
+          document.documentElement.classList.add('first-visit');
+          sessionStorage.setItem('visited', '1');
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="loader" aria-hidden="true">
+      <div class="text-center">
+        <svg viewBox="0 0 64 64" class="drop mx-auto mb-5 size-16"><path d="M32 6c11 15 18 23 18 33a18 18 0 0 1-36 0c0-10 7-18 18-33z" fill="#fbf6ea" /></svg>
+        <p class="font-display text-5xl font-semibold text-cream">Ashraf</p>
+        <p class="font-hand text-4xl text-gold">Milk Point</p>
+      </div>
+    </div>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
+
+    <p class="relative z-10 bg-leaf px-4 py-2 text-center text-sm text-white">
+      Visit us in {shop.area}, or <a href={wa} target="_blank" rel="noopener" class="font-medium text-[#f5cf86] underline underline-offset-4">message us on WhatsApp</a>
+    </p>
+    <header class="sticky top-2 z-40 px-3 pt-2">
+      <div class="mx-auto max-w-6xl rounded-2xl border border-leaf/10 bg-cream shadow-lg shadow-deep/10">
+        <div class="flex items-center justify-between px-4 py-3 sm:px-6">
+          <a href="/" aria-label={`${shop.name}, home`}><Logo /></a>
+          <nav aria-label="Main" class="hidden gap-8 md:flex">
+            {nav.map(([label, href]) => (
+              <a href={href} aria-current={path === href ? 'page' : undefined} class="border-b-2 border-transparent py-2 text-sm font-medium text-leaf hover:border-gold aria-[current=page]:border-brand">{label}</a>
+            ))}
+          </nav>
+          <a href={wa} target="_blank" rel="noopener" class="btn-green hidden md:inline-flex"><WaIcon /> Chat with us</a>
+          <button id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" class="btn-line px-5 md:hidden">Menu</button>
+        </div>
+        <nav id="mobile-nav" aria-label="Mobile" hidden class="border-t border-leaf/10 px-4 py-3 md:hidden">
+          {nav.map(([label, href]) => (
+            <a href={href} aria-current={path === href ? 'page' : undefined} class="block rounded-xl px-3 py-3 font-display text-xl text-deep aria-[current=page]:bg-sand">{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="bg-deep pt-16 pb-24 text-cream/80 sm:pb-10">
+      <div class="wrap grid gap-10 md:grid-cols-[2fr_1fr_2fr]">
+        <div>
+          <Logo light />
+          <p class="mt-5 max-w-xs text-sm leading-relaxed">Milk, dahi, desserts and dairy for the homes of {shop.area}.</p>
+        </div>
+        <nav aria-label="Footer">
+          {nav.map(([label, href]) => <a href={href} class="block py-1.5 text-sm hover:text-gold">{label}</a>)}
+        </nav>
+        <div class="text-sm leading-relaxed">
+          <p>{shop.address}</p>
+          <p class="mt-2"><a href={`tel:+${shop.phoneIntl}`} class="hover:text-gold">{shop.phoneDisplay}</a></p>
+          <p class="mt-2"><a href={mapLink} target="_blank" rel="noopener" class="text-gold underline underline-offset-4">Get directions</a></p>
+        </div>
+      </div>
+      <p class="wrap mt-12 text-xs">© {new Date().getFullYear()} {shop.name}</p>
+    </footer>
+
+    <a href={wa} target="_blank" rel="noopener" aria-label="Chat on WhatsApp" class="fixed right-5 bottom-5 z-30 grid size-14 place-items-center rounded-full border-2 border-white bg-wa text-white shadow-lg"><WaIcon class="size-7" /></a>
+
+    <script>
+      const btn = document.getElementById('menu-btn')!;
+      const menu = document.getElementById('mobile-nav')!;
+      const setMenu = (open: boolean) => {
+        menu.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Close' : 'Menu';
+      };
+      btn.addEventListener('click', () => setMenu(menu.hidden));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.hidden) { setMenu(false); btn.focus(); }
+      });
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -40px' });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

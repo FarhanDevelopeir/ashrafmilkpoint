@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { categories, products } from '../data/products';
+const hasPrices = products.some((p) => p.price !== null);
+---
+<Layout title="Shop | Ashraf Milk Point" description="See milk, yogurt, desserts and dairy from Ashraf Milk Point and ask about any product on WhatsApp.">
+  <section class="wrap pt-16 pb-24">
+    <h1 class="text-5xl sm:text-6xl">All our <span class="hand">products</span></h1>
+    <p class="mt-4 max-w-xl leading-relaxed">Found something you like? Tap its WhatsApp button and we will tell you the price and whether it is available.</p>
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-y border-leaf/15 py-4">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        {['All', ...categories.map((c) => c.name)].map((c) => (
+          <button type="button" data-filter={c} aria-pressed={c === 'All' ? 'true' : 'false'} class="min-h-11 rounded-full border border-leaf/25 px-4 text-sm font-medium text-leaf hover:border-leaf aria-pressed:bg-leaf aria-pressed:text-white">{c}</button>
+        ))}
+      </div>
+      <label class="flex items-center gap-2 text-sm">Sort
+        <select id="sort" class="min-h-11 rounded-full border border-leaf/25 bg-white px-4 text-deep">
+          <option value="">Our order</option>
+          <option value="name">Name, A to Z</option>
+          {hasPrices && <option value="low">Price, low to high</option>}
+          {hasPrices && <option value="high">Price, high to low</option>}
+        </select>
+      </label>
+    </div>
+    <p id="count" class="py-5 text-sm" aria-live="polite">{products.length} products</p>
+    <h2 class="sr-only">Product list</h2>
+    <div id="grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {products.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+</Layout>
+<script>
+  const grid = document.getElementById('grid')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.product')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const sort = document.getElementById('sort') as HTMLSelectElement;
+
+  function filter(category: string) {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === category)));
+    let n = 0;
+    for (const c of cards) {
+      const visible = category === 'All' || c.dataset.category === category;
+      c.classList.toggle('hidden', !visible);
+      c.classList.toggle('flex', visible);
+      if (visible) n++;
+    }
+    document.getElementById('count')!.textContent = `${n} ${n === 1 ? 'product' : 'products'}`;
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const c = b.dataset.filter!;
+    filter(c);
+    history.replaceState(null, '', c === 'All' ? location.pathname : `?category=${encodeURIComponent(c)}`);
+  }));
+  const asked = new URLSearchParams(location.search).get('category');
+  if (buttons.some((b) => b.dataset.filter === asked)) filter(asked!);
+
+  // Products without a price always go last when sorting by price.
+  const byPrice = (dir: number) => (a: HTMLElement, b: HTMLElement) => {
+    if (!a.dataset.price || !b.dataset.price) return Number(!a.dataset.price) - Number(!b.dataset.price);
+    return dir * (Number(a.dataset.price) - Number(b.dataset.price));
+  };
+  sort.addEventListener('change', () => {
+    const list = [...cards];
+    if (sort.value === 'name') list.sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!));
+    if (sort.value === 'low') list.sort(byPrice(1));
+    if (sort.value === 'high') list.sort(byPrice(-1));
+    grid.append(...list);
+  });
+</script>

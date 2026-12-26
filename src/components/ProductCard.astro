@@ -1,0 +1,22 @@
+---
+import Photo from './Photo.astro';
+import WaIcon from './WaIcon.astro';
+import { whatsapp } from '../data/shop';
+import { priceLabel, productMessage, type Product } from '../data/products';
+interface Props { product: Product }
+const { product: p } = Astro.props;
+---
+<article id={p.id} class="product group panel flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-xl hover:shadow-deep/10" data-category={p.category} data-name={p.name} data-price={p.price ?? ''}>
+  <div class="aspect-[4/3] overflow-hidden bg-sand">
+    <Photo file={p.photo} alt={p.name} class="size-full object-cover transition-transform duration-700 group-hover:scale-106" />
+  </div>
+  <div class="flex grow flex-col p-5">
+    <h3 class="text-2xl">{p.name}</h3>
+    {p.size && <p class="mt-1 text-sm">{p.size}</p>}
+    <p class="mt-2 text-sm leading-relaxed">{p.description}</p>
+    <p class="mt-auto pt-4 pb-4 font-semibold text-deep">{priceLabel(p)}</p>
+    <a href={whatsapp(productMessage(p))} target="_blank" rel="noopener" class="btn-wa w-full" aria-label={`Ask about ${p.name} on WhatsApp`}>
+      <WaIcon /> WhatsApp us
+    </a>
+  </div>
+</article>

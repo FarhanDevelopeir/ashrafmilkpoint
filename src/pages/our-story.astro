@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import cans from '../assets/site/milk-cans.jpg';
+import chai from '../assets/site/chai.jpg';
+import WaIcon from '../components/WaIcon.astro';
+import { whatsapp, generalMessage } from '../data/shop';
+// PLACEHOLDER TEXT: replace with the shop's real history when the owner sends it.
+const values = [
+  ['Honest', 'Clear answers about price and what is in stock.'],
+  ['Friendly', 'Every customer is greeted like a neighbour.'],
+  ['Careful', 'A clean counter and products handled with care.'],
+  ['Local', 'A Rawalpindi shop for Rawalpindi families.'],
+];
+---
+<Layout title="Our Story | Ashraf Milk Point" description="Meet Ashraf Milk Point, a neighbourhood milk and dairy shop in Westridge 3, Rawalpindi.">
+  <section class="-mt-24 border-b-4 border-cream bg-clip-padding bg-[radial-gradient(circle_at_50%_30%,#26533c,#0b1c13_75%)] pt-44 text-center">
+    <div class="wrap">
+      <h1 class="text-5xl text-cream sm:text-7xl">A milk shop, <span class="hand block text-gold">and a neighbour</span></h1>
+      <p class="mx-auto mt-6 max-w-lg text-lg leading-relaxed text-cream/80">Ashraf Milk Point is part of daily life in Westridge 3, from the first cup of chai to dessert after dinner.</p>
+    </div>
+    <svg viewBox="0 0 1440 140" preserveAspectRatio="none" class="relative mt-14 -mb-0.5 block h-24 w-full" aria-hidden="true"><path d="M0 70c180-60 330 50 560 10s420-90 620-20c110 38 190 20 260-10v90H0z" fill="#fbf6ea" opacity=".35" /><path d="M0 100c220-50 380 30 640 0s480-70 800 0v40H0z" fill="#fbf6ea" /></svg>
+  </section>
+  <section class="wrap grid items-center gap-12 py-20 md:grid-cols-2">
+    <div class="reveal">
+      <h2 class="title">What we do <span class="hand">every day</span></h2>
+      <p class="mt-5 max-w-prose leading-relaxed">People come to us for the basics: milk for the house, dahi for lunch, ghee for the kitchen. They also come for a cup of kheer on the way home.</p>
+      <p class="mt-4 max-w-prose leading-relaxed">We want both to be easy. Visit the counter, or send a message first and ask what we have today.</p>
+    </div>
+    <Image src={cans} alt="Metal milk cans standing in a row" widths={[480, 800, 1200]} sizes="(min-width: 768px) 540px, 100vw" class="reveal aspect-[5/4] w-full rounded-3xl object-cover" />
+  </section>
+  <section class="relative isolate overflow-hidden bg-deep">
+    <Image src={chai} alt="Two glasses of milk tea with cake rusk" widths={[640, 1200, 1800]} sizes="100vw" class="absolute inset-0 -z-10 size-full object-cover" />
+    <div class="bg-linear-to-t from-deep via-deep/60 to-deep/10 md:bg-linear-to-r md:from-deep md:via-deep/75 md:to-transparent">
+      <div class="wrap flex min-h-[30rem] items-end py-14 md:items-center">
+        <h2 class="title max-w-md text-cream">Good chai starts <span class="hand block text-gold">with the milk</span></h2>
+      </div>
+    </div>
+  </section>
+  <section class="bg-sand py-20">
+    <div class="wrap">
+      <h2 class="title">Our values, in <span class="hand">four words</span></h2>
+      <dl class="mt-10 grid gap-x-12 md:grid-cols-2">
+        {values.map(([t, d]) => (
+          <div class="reveal border-t border-leaf/20 py-6"><dt class="font-display text-2xl text-deep">{t}</dt><dd class="mt-1">{d}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+  <section class="wrap py-24 text-center">
+    <h2 class="title mx-auto max-w-2xl">Have a question? <span class="hand">Just ask us.</span></h2>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/shop" class="btn-line">See our products</a>
+      <a href={whatsapp(generalMessage)} target="_blank" rel="noopener" class="btn-wa"><WaIcon /> WhatsApp us</a>
+    </div>
+  </section>
+</Layout>

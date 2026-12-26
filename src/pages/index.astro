@@ -1,0 +1,155 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import Photo from '../components/Photo.astro';
+import glass from '../assets/site/glass-splash.jpg';
+import splash from '../assets/site/splash.jpg';
+import cans from '../assets/site/milk-cans.jpg';
+import chai from '../assets/site/chai.jpg';
+import halwa from '../assets/products/gajar-halwa.jpg';
+import ghee from '../assets/products/desi-ghee.jpg';
+import WaIcon from '../components/WaIcon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { categories, products } from '../data/products';
+import { shop, whatsapp, generalMessage, mapLink } from '../data/shop';
+
+const slides = [
+  { small: 'Westridge 3, Rawalpindi', title: 'Milk for your', hand: 'morning chai', cta: 'See our milk', href: '/shop?category=Milk', img: glass, alt: 'Milk splashing out of a full glass', blend: true },
+  { small: 'From our dessert counter', title: 'Something sweet', hand: 'after dinner', cta: 'See desserts', href: '/shop?category=Desserts', img: halwa, alt: 'Carrot dessert with almonds on a black plate', blend: false },
+  { small: 'For your kitchen', title: 'Dahi, ghee and', hand: 'good cooking', cta: 'See dairy', href: '/shop?category=Dairy', img: ghee, alt: 'Golden ghee in a glass jar', blend: false },
+];
+const steps = [
+  ['Browse', 'Look through our milk, yogurt, desserts and dairy.'],
+  ['Tap WhatsApp', 'Your message opens with the product name already written.'],
+  ['Press send', 'Add how much you need and send it to the shop.'],
+  ['We reply', 'We tell you the price and what is available.'],
+];
+---
+<Layout title="Ashraf Milk Point | Milk and Dairy in Westridge 3, Rawalpindi" description="Milk, dahi, desserts and dairy in Westridge 3, Rawalpindi. Browse our products and ask about any of them on WhatsApp.">
+  <section id="hero" class="relative mt-4 h-[44rem] max-h-[calc(100svh+4rem)] min-h-[38rem] overflow-hidden bg-cream md:h-[min(46rem,calc(100svh-6.5rem))]" aria-roledescription="carousel" aria-label="Highlights">
+    {slides.map((s, i) => (
+      <div class:list={['slide absolute inset-x-0 inset-y-[3px] bg-[radial-gradient(circle_at_72%_45%,#2f6148,#10281b_65%)]', i === 0 && 'active']}>
+        <Image src={s.img} alt={s.alt} widths={[640, 1000, 1500]} sizes="(min-width: 768px) 65vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} class:list={['slide-photo absolute right-0 bottom-0 h-[62%] w-full object-cover md:h-full md:w-[64%]', s.blend && 'mix-blend-screen']} />
+      </div>
+    ))}
+    <canvas id="milk" class="pointer-events-none absolute inset-0 size-full" aria-hidden="true"></canvas>
+    {slides.map((s, i) => (
+      <div class:list={['slide slide-text pointer-events-none absolute inset-0', i === 0 && 'active']}>
+        <div class="wrap flex h-full items-start pt-20 md:items-center md:pt-0 md:pb-10">
+          <div class="pointer-events-auto">
+            <p class="font-medium text-[#f5cf86]">{s.small}</p>
+            {i === 0
+              ? <h1 class="mt-3 text-5xl leading-none text-cream sm:text-6xl lg:text-7xl">{s.title} <span class="hand block text-gold">{s.hand}</span></h1>
+              : <h2 class="mt-3 text-5xl leading-none text-cream sm:text-6xl lg:text-7xl">{s.title} <span class="hand block text-gold">{s.hand}</span></h2>}
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a href={s.href} class="btn-gold">{s.cta}</a>
+              <a href={whatsapp(generalMessage)} target="_blank" rel="noopener" class="btn-wa"><WaIcon /> WhatsApp us</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+    <div class="wrap absolute inset-x-0 bottom-20 flex items-center gap-1 md:bottom-28">
+      {slides.map((s, i) => (
+        <button type="button" class="grid h-10 min-w-8 place-items-center" data-go={i} aria-label={`Show slide ${i + 1}: ${s.title} ${s.hand}`}>
+          <span class="dot block h-2 w-2 rounded-full bg-cream/60 transition-all" aria-current={i === 0 ? 'true' : 'false'}></span>
+        </button>
+      ))}
+      <button id="pause" type="button" class="ml-2 min-h-10 rounded-full bg-deep/60 px-4 text-xs font-medium text-cream hover:bg-deep">Pause</button>
+    </div>
+  </section>
+
+  <section class="wrap py-12" aria-label="Product categories">
+    <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
+      {categories.map((c) => (
+        <a href={`/shop?category=${c.name}`} class="group text-center">
+          <span class="mx-auto block aspect-square w-32 overflow-hidden rounded-full border-4 border-white shadow-lg ring-gold shadow-deep/15 transition-shadow group-hover:ring-4 sm:w-44"><Photo file={c.photo} alt="" sizes="180px" class="size-full object-cover transition-transform duration-700 group-hover:scale-110" /></span>
+          <span class="mt-4 block font-display text-xl text-deep">{c.name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap py-16">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-5">
+      <h2 class="title">From our <span class="hand">counter</span></h2>
+      <a href="/shop" class="btn-line">See all products</a>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {products.filter((p) => p.featured).map((p) => <div class="reveal grid"><ProductCard product={p} /></div>)}
+    </div>
+  </section>
+
+  <section class="bg-sand py-20">
+    <div class="wrap grid items-center gap-12 md:grid-cols-2">
+      <Image src={cans} alt="Metal milk cans standing in a row" widths={[480, 800, 1200]} sizes="(min-width: 768px) 540px, 100vw" class="reveal aspect-[5/4] w-full rounded-3xl object-cover" />
+      <div class="reveal">
+        <p class="eyebrow">Our story</p>
+        <h2 class="title mt-3">Your neighbourhood <span class="hand">milk shop</span></h2>
+        <p class="mt-5 max-w-prose leading-relaxed">Ashraf Milk Point serves the families of Westridge 3. Come to the counter for milk and dahi, and leave with something sweet too.</p>
+        <a href="/our-story" class="btn-green mt-7">Read our story</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-deep pt-20 text-cream/80">
+    <div class="wrap relative z-10">
+      <h2 class="title max-w-xl text-cream">How to ask, in <span class="hand text-gold">four steps</span></h2>
+      <ol class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map(([t, d], i) => (
+          <li class="reveal border-t border-gold/50 pt-5">
+            <span class="font-hand text-3xl text-gold">{i + 1}</span>
+            <h3 class="mt-1 text-2xl text-cream">{t}</h3>
+            <p class="mt-2 text-sm leading-relaxed">{d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <Image src={splash} alt="" widths={[800, 1400, 1800]} sizes="100vw" class="splash-photo pointer-events-none -mt-10 h-72 w-full object-cover mix-blend-screen md:-mt-24 md:h-[26rem]" />
+  </section>
+
+  <section class="wrap py-20">
+    <h2 class="title">Why people <span class="hand">stop by</span></h2>
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+      <div class="reveal panel p-7"><h3 class="text-2xl">Everything in one stop</h3><p class="mt-3 leading-relaxed">Milk, dahi, ghee and dessert from the same counter.</p></div>
+      <div class="reveal panel p-7"><h3 class="text-2xl">Ask before you come</h3><p class="mt-3 leading-relaxed">Check the price and today's stock on WhatsApp first.</p></div>
+      <div class="reveal panel p-7"><h3 class="text-2xl">Close to home</h3><p class="mt-3 leading-relaxed">You will find us right in Westridge 3.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap pb-20">
+    <div class="reveal grid overflow-hidden rounded-3xl bg-sand md:grid-cols-2">
+      <Image src={chai} alt="Two glasses of milk tea with cake rusk" widths={[480, 800, 1200]} sizes="(min-width: 768px) 540px, 100vw" class="h-72 w-full object-cover md:h-full" />
+      <div class="px-6 py-14 md:px-12 md:py-24">
+      <h2 class="title">Come and <span class="hand">see us</span></h2>
+      <p class="mt-4 max-w-md">{shop.address}</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href={mapLink} target="_blank" rel="noopener" class="btn-green">Get directions</a>
+        <a href={whatsapp(generalMessage)} target="_blank" rel="noopener" class="btn-wa"><WaIcon /> WhatsApp us</a>
+      </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+<script>
+  import { startMilk } from '../scripts/milk';
+  const hero = document.getElementById('hero')!;
+  const setMilk = startMilk(document.getElementById('milk') as HTMLCanvasElement);
+  const slides = [...hero.querySelectorAll('.slide')];
+  const dots = [...hero.querySelectorAll('.dot')];
+  const pause = document.getElementById('pause')!;
+  let at = 0;
+  let auto = true; // stops when a visitor picks a slide
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = (n: number) => {
+    at = n % dots.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i % dots.length === at));
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === at)));
+  };
+  const setPlaying = (on: boolean) => { playing = on; pause.textContent = on ? 'Pause' : 'Play'; setMilk(on); };
+  setPlaying(playing);
+  pause.addEventListener('click', () => setPlaying(!playing));
+  hero.querySelectorAll<HTMLElement>('[data-go]').forEach((b) =>
+    b.addEventListener('click', () => { show(Number(b.dataset.go)); auto = false; }));
+  setInterval(() => { if (auto && playing && !document.hidden && !hero.matches(':hover, :focus-within')) show(at + 1); }, 5500);
+</script>

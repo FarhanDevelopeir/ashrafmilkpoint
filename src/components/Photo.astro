@@ -1,0 +1,10 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+interface Props { file: string; alt: string; class?: string; sizes?: string }
+const { file, alt, class: cls, sizes = '(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw' } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>('/src/assets/products/*.{jpg,jpeg,png,webp}', { eager: true });
+const found = all[`/src/assets/products/${file}`];
+if (!found) throw new Error(`Photo "${file}" is missing. Put it in src/assets/products/`);
+---
+<Image src={found.default} alt={alt} widths={[320, 480, 720, 1000]} sizes={sizes} class={cls} />

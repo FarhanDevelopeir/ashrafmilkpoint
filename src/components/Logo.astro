@@ -1,0 +1,10 @@
+---
+const { light = false } = Astro.props;
+---
+<span class="flex items-center gap-2.5">
+  <img src="/favicon.svg" alt="" width="42" height="42" class="size-10 shrink-0" />
+  <span class="leading-none">
+    <span class:list={['block font-display text-xl font-semibold', light ? 'text-cream' : 'text-deep']}>Ashraf</span>
+    <span class:list={['block font-hand text-lg leading-4 font-semibold', light ? 'text-gold' : 'text-brand']}>Milk Point</span>
+  </span>
+</span>
